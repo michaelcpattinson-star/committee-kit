@@ -12,6 +12,12 @@ def check(name, ok, detail=""):
     results.append((name, bool(ok), detail))
     print(("PASS " if ok else "FAIL ") + name + (("  -> " + str(detail)) if detail and not ok else ""))
 
+def edit(page):
+    if page.locator("#change").count() and page.is_visible("#change"): page.click("#change")
+
+def chip(page, name, value):
+    page.click(f'label.chip:has(input[name="q-{name}"][value="{value}"])')
+
 def no_overflow(page):
     return page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1")
 
@@ -43,12 +49,40 @@ def run(viewport, tag, scheme="light"):
         page.screenshot(path=f"{SHOTS}/{tag}-guide-top.png")
         page.locator("#questions").screenshot(path=f"{SHOTS}/{tag}-questions.png")
 
+        page.locator(".hero").screenshot(path=f"{SHOTS}/{tag}-hero.png")
+        page.locator("#what").screenshot(path=f"{SHOTS}/{tag}-what.png")
+        check(f"{tag}: page opens by saying what it is", "helper" in page.inner_text("h1").lower() and page.is_visible("#what-is") and page.locator(".life li").count() == 6)
+
+        # the questions, one at a time
+        check(f"{tag}: one question shows at a time", page.locator("#questions fieldset:visible").count() == 1 and page.inner_text("#q-progress") == "Question 1 of 5")
+        check(f"{tag}: Back is off on the first question", page.is_disabled("#q-back"))
+        chip(page, "role", "secretary"); page.wait_for_timeout(600)
+        check(f"{tag}: picking an answer moves to question 2", page.inner_text("#q-progress") == "Question 2 of 5" and page.is_visible('input[name="q-agreed"] + span'))
+        page.click("#q-back")
+        check(f"{tag}: Back returns to question 1 with the answer kept", page.inner_text("#q-progress") == "Question 1 of 5" and page.is_checked('input[name="q-role"][value="secretary"]'))
+        chip(page, "role", "all"); page.wait_for_timeout(600)
+        chip(page, "agreed", "no"); page.wait_for_timeout(600)
+        check(f"{tag}: question 3 can be skipped", page.inner_text("#q-next") == "Skip this question")
+        page.click("#q-next")
+        chip(page, "seats", "2"); page.wait_for_timeout(600)
+        check(f"{tag}: last question offers the plan", page.inner_text("#q-next") == "Show my plan")
+        chip(page, "hasclaude", "no"); page.wait_for_timeout(600)
+        plan = page.inner_text("#plan")
+        check(f"{tag}: the plan appears and reads back the answers", page.is_visible("#plan") and "doing this together" in plan and "has not agreed yet" in plan and "£432" in plan, plan)
+        check(f"{tag}: the plan's button names the next step", page.inner_text("#plan-go") == "Go to step 1")
+        check(f"{tag}: a stop sign shows until the committee agrees", page.is_visible(".gate"))
+        page.locator("#questions").screenshot(path=f"{SHOTS}/{tag}-plan.png")
+        page.click("#plan-go")
+        check(f"{tag}: the plan's button jumps to step 1", page.evaluate("document.activeElement.getAttribute('aria-controls')") == "step-1-panel")
+        page.click("#change")
+        check(f"{tag}: 'Change my answers' shows all 5 questions", page.locator("#questions fieldset:visible").count() == 5)
+
         # done -> next
         page.click("#step-1 .done-btn")
         check(f"{tag}: ticking step 1 moves the counter", page.inner_text("#count") == "1 of 12 done")
         check(f"{tag}: step 2 opens after step 1", "is-open" in page.get_attribute("#step-2", "class") and "is-open" not in page.get_attribute("#step-1", "class"))
         check(f"{tag}: focus moves to step 2 heading", page.evaluate("document.activeElement.getAttribute('aria-controls')") == "step-2-panel")
-        page.reload(); page.wait_for_load_state("networkidle")
+        page.reload(); page.wait_for_load_state("networkidle"); edit(page)
         check(f"{tag}: tick survives a reload", page.inner_text("#count") == "1 of 12 done" and "is-done" in page.get_attribute("#step-1", "class"))
 
         # undo
@@ -64,7 +98,7 @@ def run(viewport, tag, scheme="light"):
         check(f"{tag}: empty phases are hidden", page.locator(".phase:visible").count() == 1)
         page.click('label.chip:has(input[name="q-role"][value="owner"])')
         check(f"{tag}: chair and owner view shows 7 steps", page.locator(".step:visible").count() == 7)
-        page.reload(); page.wait_for_load_state("networkidle")
+        page.reload(); page.wait_for_load_state("networkidle"); edit(page)
         check(f"{tag}: chosen view survives a reload", page.is_checked('input[name="q-role"][value="owner"]'))
         page.click('label.chip:has(input[name="q-role"][value="all"])')
 
@@ -120,12 +154,13 @@ def run(viewport, tag, scheme="light"):
         check(f"{tag}: owner already on Claude gets the keep-separate advice", page.is_visible('#step-4 [data-if="hasclaude=yes"]'))
         page.click("#step-1 .done-btn") if "is-open" in page.get_attribute("#step-1", "class") else (page.click("#step-1 .head"), page.click("#step-1 .done-btn"))
         page.click('label.chip:has(input[name="q-agreed"][value="yes"])')
+        check(f"{tag}: the stop sign goes once the committee has agreed", not page.is_visible(".gate"))
         check(f"{tag}: committee already agreed ticks step 1", "is-done" in page.get_attribute("#step-1", "class") and page.inner_text("#count") == "1 of 12 done")
         page.click('label.chip:has(input[name="q-agreed"][value="no"])')
         check(f"{tag}: changing that answer back un-ticks it", page.inner_text("#count") == "0 of 12 done")
         page.click('label.chip:has(input[name="q-agreed"][value="yes"])')
-        page.reload(); page.wait_for_load_state("networkidle")
-        check(f"{tag}: answers survive a reload", page.is_checked('input[name="q-storage"][value="drive"]') and page.inner_text("#seats") == "4" and "Google Drive" in page.inner_text("#summary"))
+        page.reload(); page.wait_for_load_state("networkidle"); edit(page)
+        check(f"{tag}: answers survive a reload", page.is_checked('input[name="q-storage"][value="drive"]') and page.inner_text("#seats") == "4" and "Google Drive" in page.inner_text("#summary") and "4 people" in page.text_content("#plan-list"))
 
         # finish everything
         page.click("#reset"); page.click("#reset-no")
@@ -154,7 +189,7 @@ def run(viewport, tag, scheme="light"):
         txt = page.text_content(".sheet")
         check(f"{tag}: proposal fills in the branch, name and dates", "Example Vale Branch" in txt and "Jo Smith, Branch Secretary" in txt and "Monday 11 January 2027" in txt and "Tuesday 6 April 2027" in txt)
         check(f"{tag}: unfilled field still shows its gap", "[date]" in txt)
-        page.reload(); page.wait_for_load_state("networkidle")
+        page.reload(); page.wait_for_load_state("networkidle"); edit(page)
         check(f"{tag}: proposal details survive a reload", "Example Vale Branch" in page.text_content(".sheet") and page.input_value("#i-branch") == "Example Vale Branch")
         check(f"{tag}: no sideways scroll on proposal", no_overflow(page))
         axe(page, f"{tag} proposal")

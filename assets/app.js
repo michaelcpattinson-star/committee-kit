@@ -1,21 +1,22 @@
 (function () {
   "use strict";
-  var KEY = "committee-kit-setup-v1";
+  var KEY = "committee-kit-setup-v2";
   var doc = document;
   doc.documentElement.classList.add("js");
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: carry on unsaved */ } }
   function all(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  function byId(id) { return doc.getElementById(id); }
 
   var state = load();
   state.done = state.done || {};
-  state.role = state.role || "all";
+  state.answers = state.answers || {};
+  state.role = "all";
 
   var steps = all(".step");
-  var count = doc.getElementById("count");
-  var fill = doc.getElementById("fill");
-  var finish = doc.getElementById("finish");
+  var count = byId("count"), fill = byId("fill"), finish = byId("finish");
+  var seats = 2, calc = function () {};
 
   function visible(step) { return !step.hidden; }
   function matches(step, role) {
@@ -24,6 +25,8 @@
     if (role === "owner") return r === "owner" || r === "chair";
     return r === role;
   }
+  function num(step) { return parseInt(step.id.replace("step-", ""), 10); }
+  function firstTodo() { return steps.filter(visible).filter(function (s) { return !state.done[s.id]; })[0]; }
 
   function setOpen(step, open) {
     step.classList.toggle("is-open", open);
@@ -47,10 +50,12 @@
     var everything = steps.length > 0 && steps.every(function (s) { return state.done[s.id]; });
     if (finish) finish.hidden = !everything;
     all(".phase").forEach(function (p) { p.hidden = all(".step", p).filter(visible).length === 0; });
+    var go = byId("plan-go"), next = firstTodo();
+    if (go) go.textContent = next ? "Go to step " + num(next) : "See what to say to it";
   }
 
   function openFirstTodo(scroll) {
-    var next = steps.filter(visible).filter(function (s) { return !state.done[s.id]; })[0];
+    var next = firstTodo();
     steps.forEach(function (s) { setOpen(s, s === next); });
     if (next && scroll) {
       next.querySelector(".head").focus({ preventScroll: true });
@@ -59,26 +64,24 @@
   }
 
   steps.forEach(function (step) {
-    var head = step.querySelector(".head");
-    head.addEventListener("click", function () { setOpen(step, !step.classList.contains("is-open")); });
-    var btn = step.querySelector(".done-btn");
-    btn.addEventListener("click", function () {
+    step.querySelector(".head").addEventListener("click", function () { setOpen(step, !step.classList.contains("is-open")); });
+    step.querySelector(".done-btn").addEventListener("click", function () {
       if (state.done[step.id]) { delete state.done[step.id]; save(state); paint(); return; }
       state.done[step.id] = true; save(state); paint(); openFirstTodo(true);
       if (finish && !finish.hidden) finish.scrollIntoView({ block: "center" });
     });
   });
 
-  // the 5 questions
-  state.answers = state.answers || {};
-  var seats = 2, calc = function () {};
-  var NAMES = { drive: "Google Drive", m365: "Microsoft 365", other: "another service", local: "laptops and emails", unsure: "not sure yet" };
+  // ---------- the 5 questions ----------
+  var NAMES = { drive: "Google Drive", m365: "Microsoft 365", other: "another online service", local: "laptops and emails", paper: "paper files", unsure: "not sure yet" };
   function answer(key) { return state.answers[key]; }
   function has(key, values) {
     var a = answer(key); if (a == null) return false;
     var list = Array.isArray(a) ? a : [a];
     return values.some(function (v) { return list.indexOf(v) !== -1; });
   }
+  function storageList() { var st = answer("storage"); return st && st.length ? st.map(function (k) { return NAMES[k]; }).join(" and ") : ""; }
+
   function applyAnswers(reopen) {
     state.role = answer("role") || "all";
     seats = parseInt(answer("seats") || "2", 10);
@@ -87,45 +90,107 @@
       var parts = el.getAttribute("data-if").split("=");
       el.hidden = !has(parts[0], parts[1].split("|"));
     });
+    all("[data-unless]").forEach(function (el) {
+      var parts = el.getAttribute("data-unless").split("=");
+      el.hidden = has(parts[0], parts[1].split("|"));
+    });
     all("[data-if-none]").forEach(function (el) {
       var a = answer(el.getAttribute("data-if-none"));
       el.hidden = !(a == null || (Array.isArray(a) && a.length === 0));
     });
-    var sum = doc.getElementById("summary");
+    var sum = byId("summary");
     if (sum) {
       var bits = [];
-      var st = answer("storage");
-      if (st && st.length) bits.push("papers in " + st.map(function (k) { return NAMES[k]; }).join(" and "));
-      if (answer("seats")) bits.push(seats + " seats");
+      if (storageList()) bits.push("papers in " + storageList());
+      if (answer("seats")) bits.push(seats + " people");
       if (answer("agreed") === "yes") bits.push("committee has agreed");
       sum.textContent = bits.length ? "Your guide is set for: " + bits.join(", ") + "." : "";
     }
     steps.forEach(function (s) { s.hidden = !matches(s, state.role); });
-    calc(); paint(); if (reopen) openFirstTodo(false);
+    calc(); paint(); buildPlan();
+    if (reopen) openFirstTodo(false);
   }
-  all(".quiz input").forEach(function (input) {
-    var key = input.name.replace("q-", "");
-    var saved = answer(key);
-    if (saved != null) input.checked = Array.isArray(saved) ? saved.indexOf(input.value) !== -1 : saved === input.value;
-    input.addEventListener("change", function () {
-      if (input.type === "checkbox") {
-        state.answers[key] = all('.quiz input[name="' + input.name + '"]').filter(function (i) { return i.checked; }).map(function (i) { return i.value; });
-      } else { state.answers[key] = input.value; }
-      if (key === "agreed") {
-        if (input.value === "yes" && !state.done["step-1"]) { state.done["step-1"] = true; state.auto1 = true; }
-        if (input.value === "no" && state.auto1) { delete state.done["step-1"]; state.auto1 = false; }
-      }
-      save(state); applyAnswers(key === "role" || key === "agreed");
+
+  function buildPlan() {
+    var list = byId("plan-list"); if (!list) return;
+    var lines = [];
+    var role = answer("role") || "all";
+    if (role === "secretary") lines.push("You are the secretary. Your steps are 8 to 12. The District Commissioner does steps 1 to 7 first.");
+    else if (role === "owner") lines.push("You are the District Commissioner. Your steps are 1 to 7. The secretary does 8 to 12 after you.");
+    else lines.push("You are doing this together. All 12 steps are shown.");
+    if (answer("agreed") === "yes") lines.push("The committee has agreed, so step 1 is already ticked.");
+    else lines.push("The committee has not agreed yet. Start at step 1, and do not go past step 3 until it has.");
+    if (storageList()) lines.push("Your papers are in " + storageList() + ". Step 9 tells you what to do about that.");
+    else lines.push("You have not said where your papers are kept. That is fine. Step 11 goes through it with you.");
+    lines.push(seats + " people will use it. That is about £" + (seats * 18 * 12).toLocaleString("en-GB") + " a year for Claude.");
+    if (answer("hasclaude") === "yes") lines.push("The District Commissioner already has Claude. Step 4 explains how to keep the branch's account separate.");
+    list.textContent = "";
+    lines.forEach(function (t) { var li = doc.createElement("li"); li.textContent = t; list.appendChild(li); });
+  }
+
+  var quiz = byId("questions");
+  if (quiz) {
+    var sets = all("fieldset", quiz), qi = 0, mode = "wizard";
+    var nav = byId("q-nav"), back = byId("q-back"), next = byId("q-next"), prog = byId("q-progress");
+    var plan = byId("plan"), editRow = byId("edit-row");
+    var answered = function (i) { return all("input:checked", sets[i]).length > 0; };
+    var show = function (m, focus) {
+      mode = m; quiz.setAttribute("data-mode", m);
+      sets.forEach(function (f, i) { f.hidden = m === "wizard" ? i !== qi : m === "plan"; });
+      nav.hidden = m !== "wizard"; plan.hidden = m !== "plan"; editRow.hidden = m !== "edit";
+      prog.textContent = m === "wizard" ? "Question " + (qi + 1) + " of " + sets.length : m === "edit" ? "Change any answer, then press Done." : "Your answers are saved.";
+      back.disabled = qi === 0;
+      next.textContent = qi === sets.length - 1 ? "Show my plan" : (answered(qi) ? "Next question" : "Skip this question");
+      if (focus && m === "wizard") { var first = sets[qi].querySelector("input"); if (first) first.focus({ preventScroll: true }); }
+      if (focus && m === "plan") byId("plan-go").focus({ preventScroll: true });
+    };
+    var forward = function () {
+      if (qi < sets.length - 1) { qi++; show("wizard", true); }
+      else { state.quizDone = true; save(state); show("plan", true); }
+    };
+    next.addEventListener("click", forward);
+    back.addEventListener("click", function () { if (qi > 0) { qi--; show("wizard", true); } });
+    byId("change").addEventListener("click", function () { show("edit", false); sets[0].querySelector("input").focus({ preventScroll: true }); });
+    byId("edit-done").addEventListener("click", function () { show("plan", true); });
+    byId("plan-go").addEventListener("click", function (e) {
+      e.preventDefault();
+      if (firstTodo()) openFirstTodo(true); else byId("say").scrollIntoView({ block: "start" });
     });
-  });
+
+    all("input", quiz).forEach(function (input) {
+      var key = input.name.replace("q-", "");
+      var saved = answer(key);
+      if (saved != null) input.checked = Array.isArray(saved) ? saved.indexOf(input.value) !== -1 : saved === input.value;
+      input.addEventListener("change", function () {
+        if (input.type === "checkbox") {
+          state.answers[key] = all('input[name="' + input.name + '"]', quiz).filter(function (i) { return i.checked; }).map(function (i) { return i.value; });
+        } else { state.answers[key] = input.value; }
+        if (key === "agreed") {
+          if (input.value === "yes" && !state.done["step-1"]) { state.done["step-1"] = true; state.auto1 = true; }
+          if (input.value === "no" && state.auto1) { delete state.done["step-1"]; state.auto1 = false; }
+        }
+        save(state); applyAnswers(key === "role" || key === "agreed");
+        if (mode === "wizard") {
+          next.textContent = qi === sets.length - 1 ? "Show my plan" : "Next question";
+          if (input.type === "radio") setTimeout(function () { if (mode === "wizard" && sets[qi].contains(input)) forward(); }, 350);
+        }
+      });
+    });
+    quiz.resetQuiz = function () { all("input", quiz).forEach(function (i) { i.checked = false; }); qi = 0; show("wizard", false); };
+    show(state.quizDone ? "plan" : "wizard", false);
+  }
 
   // start again, with an in-page confirm
-  var reset = doc.getElementById("reset"), confirmBox = doc.getElementById("reset-confirm");
+  var reset = byId("reset"), confirmBox = byId("reset-confirm");
   if (reset) {
-    reset.addEventListener("click", function () { confirmBox.hidden = false; reset.hidden = true; doc.getElementById("reset-yes").focus(); });
-    doc.getElementById("reset-no").addEventListener("click", function () { confirmBox.hidden = true; reset.hidden = false; reset.focus(); });
-    doc.getElementById("reset-yes").addEventListener("click", function () {
-      state.done = {}; save(state); confirmBox.hidden = true; reset.hidden = false; paint(); openFirstTodo(false); window.scrollTo(0, 0);
+    reset.addEventListener("click", function () { confirmBox.hidden = false; reset.hidden = true; byId("reset-yes").focus(); });
+    byId("reset-no").addEventListener("click", function () { confirmBox.hidden = true; reset.hidden = false; reset.focus(); });
+    byId("reset-yes").addEventListener("click", function () {
+      state.done = {}; state.answers = {}; state.quizDone = false; state.auto1 = false; save(state);
+      confirmBox.hidden = true; reset.hidden = false;
+      if (quiz && quiz.resetQuiz) quiz.resetQuiz();
+      applyAnswers(true);
+      byId("setup").scrollIntoView({ block: "start" });
     });
   }
 
@@ -141,6 +206,15 @@
 
   // examples
   var tabs = all("[role=tab]");
+  function pick(i, focus) {
+    tabs.forEach(function (t, j) {
+      var on = i === j;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      byId(t.getAttribute("aria-controls")).hidden = !on;
+      if (on && focus) t.focus();
+    });
+  }
   tabs.forEach(function (t, i) {
     t.addEventListener("click", function () { pick(i, false); });
     t.addEventListener("keydown", function (e) {
@@ -148,36 +222,27 @@
       if (e.key === "ArrowLeft") { pick((i - 1 + tabs.length) % tabs.length, true); e.preventDefault(); }
     });
   });
-  function pick(i, focus) {
-    tabs.forEach(function (t, j) {
-      var on = i === j;
-      t.setAttribute("aria-selected", on ? "true" : "false");
-      t.tabIndex = on ? 0 : -1;
-      doc.getElementById(t.getAttribute("aria-controls")).hidden = !on;
-      if (on && focus) t.focus();
-    });
-  }
 
   // cost
-  var seatsOut = doc.getElementById("seats");
+  var seatsOut = byId("seats");
   if (seatsOut) {
     var PRICE = { annual: 18, monthly: 22.5 };
     calc = function () {
-      var mode = (doc.querySelector("input[name=billing]:checked") || {}).value || "annual";
-      var month = seats * PRICE[mode];
+      var m = (doc.querySelector("input[name=billing]:checked") || {}).value || "annual";
+      var month = seats * PRICE[m];
       seatsOut.textContent = String(seats);
-      doc.getElementById("per-month").textContent = "£" + (month % 1 ? month.toFixed(2) : month);
-      doc.getElementById("per-year").textContent = "£" + (month * 12).toLocaleString("en-GB");
-      doc.getElementById("seat-less").disabled = seats <= 2;
-      doc.getElementById("seat-more").disabled = seats >= 8;
+      byId("per-month").textContent = "£" + (month % 1 ? month.toFixed(2) : month);
+      byId("per-year").textContent = "£" + (month * 12).toLocaleString("en-GB");
+      byId("seat-less").disabled = seats <= 2;
+      byId("seat-more").disabled = seats >= 8;
     };
-    doc.getElementById("seat-less").addEventListener("click", function () { if (seats > 2) { seats--; calc(); } });
-    doc.getElementById("seat-more").addEventListener("click", function () { if (seats < 8) { seats++; calc(); } });
+    byId("seat-less").addEventListener("click", function () { if (seats > 2) { seats--; calc(); } });
+    byId("seat-more").addEventListener("click", function () { if (seats < 8) { seats++; calc(); } });
     all("input[name=billing]").forEach(function (r) { r.addEventListener("change", calc); });
   }
 
   // print the cheat sheet only
-  var pc = doc.getElementById("print-cheat");
+  var pc = byId("print-cheat");
   if (pc) pc.addEventListener("click", function () {
     doc.body.classList.add("print-cheat");
     var off = function () { doc.body.classList.remove("print-cheat"); window.removeEventListener("afterprint", off); };
@@ -185,7 +250,7 @@
     window.print();
   });
 
-  // if this is on GitHub Pages, show the owner/repo to add as a plugin source
+  // on GitHub Pages, show the owner/repo to add as a plugin source
   var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname), seg = location.pathname.split("/").filter(Boolean)[0];
   if (m && seg) {
     var slug = m[1] + "/" + seg;

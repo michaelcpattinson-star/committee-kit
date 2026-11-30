@@ -2,8 +2,9 @@
 name: meeting-agenda
 description: >
   This skill should be used when the user asks to "draft the agenda", "do the agenda for
-  next meeting", "what should be on the agenda", or is preparing for a committee
-  meeting.
+  next meeting", "what should be on the agenda", "who is coming", "sort the replies",
+  "here are the replies", or is preparing for a committee meeting, including sorting
+  attendance, apologies and questions sent in beforehand.
 metadata:
   version: "0.1.0"
 ---
@@ -17,7 +18,11 @@ metadata:
 3. Build the agenda in the house style. Default order: apologies; minutes of the last meeting; actions carried over (list each open action with its owner); treasurer's report; safeguarding and health and safety (a standing item, one line, no detail); the items for this meeting; dates for the diary; any other business; date of next meeting.
 4. Add items the calendar suggests from the profile's "The year" section, marked "(suggested)": for example camp bookings 4 months before camp, the annual meeting notice 6 weeks before it, helper rotas a month before a rally.
 5. Put a time against each item so the meeting fits in 90 minutes unless the profile says otherwise. Put decisions first and reports last.
-6. Give a 3-line covering email to the committee with the date, time, place and a request for apologies.
+6. Give a 3-line covering email to the committee with the date, time, place, a request for apologies, and an invitation to send questions or items by a named day.
+
+## Before the meeting: who is coming and what they want to raise
+
+When the user pastes in replies (emails, WhatsApp messages, or a description of them), sort them into 3 short lists: coming, apologies, no reply yet. Then list each question or item someone has raised, with their first name, and add each to the agenda under the right item or under any other business. Draft one short nudge for the people who have not replied. If a reply contains something personal (why someone cannot come, a health matter, a complaint), leave that detail out and record only "apologies".
 
 ## Data rules (apply every time, before anything else)
 

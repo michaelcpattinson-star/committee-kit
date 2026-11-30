@@ -9,7 +9,9 @@ Routines for the secretary of a volunteer-run club. Each one takes rough input a
 | "Set up our branch" | A branch profile the other routines read. Do this first. |
 | "Write up these minutes" + your notes | Minutes in your format, with an action table |
 | "Draft the agenda for next meeting" | Agenda with carried-over actions and timings |
-| "Chase the actions" | One short, kind nudge per person |
+| "Here are the replies. Who is coming?" | Who is coming, apologies, and questions for the agenda |
+| "Chase the actions" | One short, kind reminder per person |
+| "Help me do my actions" | A draft of the email, booking or rota each job needs |
 | "Email parents about the rally on the 14th" | A clear email and a short WhatsApp version |
 | "Do the helper rota for camp" | A rota with the gaps marked |
 | "Prepare the annual meeting" | Notice, agenda, review of the year, running order |

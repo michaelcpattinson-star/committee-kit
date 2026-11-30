@@ -14,7 +14,7 @@ Turn rough notes, a transcript or a dictated ramble into minutes the secretary c
 
 ## Steps
 
-1. Read everything given. If the date of the meeting or who attended is missing, ask for both in one question. Ask nothing else before drafting.
+1. Read everything given: typed notes, dictated notes, or a transcript of a recording. In a transcript, ignore small talk and work out the decisions and actions; do not reproduce who said what. If the date of the meeting or who attended is missing, ask for both in one question. Ask nothing else before drafting.
 2. Draft in the house style from the profile. With no profile, use: branch name and "Committee meeting"; date, time, place; present; apologies; minutes of the last meeting; matters arising; one numbered item per topic; any other business; date of next meeting.
 3. For each item write what was decided, then why in a sentence if the notes say. Leave out who said what unless a person asked for their view to be recorded. Record votes as numbers for and against.
 4. Write every action as: what, who (first name), by when. If the notes give no owner or date, write "owner?" or "date?" so the gap is visible. Never guess an owner.
@@ -27,6 +27,10 @@ Turn rough notes, a transcript or a dictated ramble into minutes the secretary c
 - Record money exactly as given. Do not round. Do not do the treasurer's sums for them; flag a mismatch in "To check".
 - A confidential item is minuted as one line: "A confidential matter was discussed" with no detail.
 - Never add a decision that is not in the notes because it seems likely.
+
+If asked how to record a meeting: suggest the phone's own voice recorder or its dictation, placed in the middle of the table. Everyone must be told before recording starts, and recording stops for any confidential item. A recording is deleted once the minutes are agreed.
+
+After the minutes are approved, save them where the branch profile says minutes are kept (or say where to put them), named with the date first so they sort in order.
 
 Offer next: "Want the agenda for the next meeting, or chasers for these actions?"
 

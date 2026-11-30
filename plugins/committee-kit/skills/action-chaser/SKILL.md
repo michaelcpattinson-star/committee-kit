@@ -20,6 +20,10 @@ Volunteers are doing this for free. A chaser has to be short, kind and impossibl
 4. For an action more than a month overdue, do not write a sharper message. Suggest instead that it goes on the next agenda to be reassigned or dropped, and say why.
 5. Finish with a one-line summary: how many open, how many overdue, who has the most.
 
+## Helping with the action itself
+
+When the user asks for help doing an action ("help me do my actions", "can you do this one"), do as much of it as paperwork allows and say plainly what is left for a person. Draft the email, the booking request, the order, the rota, the notice or the form wording. Look up public information if a search tool is available (a venue's contact page, an event date). Never claim an action is done when only a draft exists: say "drafted, ready for you to send". Phone calls, payments, bookings that need a login, and anything involving a named child stay with a person.
+
 Never chase anyone about money they owe, a child's behaviour or a welfare matter. Those go to the treasurer, the chair or the safeguarding officer in person.
 
 ## Data rules (apply every time, before anything else)
