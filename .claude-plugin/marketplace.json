@@ -1,0 +1,13 @@
+{
+  "name": "committee-kit",
+  "owner": {
+    "name": "Michael"
+  },
+  "plugins": [
+    {
+      "name": "committee-kit",
+      "source": "./plugins/committee-kit",
+      "description": "Club paperwork as drafts to check: minutes, agendas, chasers, emails to parents, rotas, the annual meeting and handover."
+    }
+  ]
+}
