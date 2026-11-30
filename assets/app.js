@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var KEY = "committee-kit-setup-v2";
+  var KEY = "committee-kit-setup-v3";
   var doc = document;
   doc.documentElement.classList.add("js");
 
@@ -26,6 +26,7 @@
     return r === role;
   }
   function num(step) { return parseInt(step.id.replace("step-", ""), 10); }
+  function n(key) { var el = doc.querySelector('.step[data-key="' + key + '"]'); return el ? num(el) : ""; }
   function firstTodo() { return steps.filter(visible).filter(function (s) { return !state.done[s.id]; })[0]; }
 
   function setOpen(step, open) {
@@ -115,18 +116,18 @@
     var list = byId("plan-list"); if (!list) return;
     var lines = [];
     var role = answer("role") || "all";
-    if (role === "secretary") lines.push("You are the secretary. Your steps are 8 to 12. The District Commissioner does steps 1 to 7 first.");
-    else if (role === "owner") lines.push("You are the District Commissioner. Your steps are 1 to 7. The secretary does 8 to 12 after you.");
-    else lines.push("You are doing this together. All 12 steps are shown.");
+    if (role === "secretary") lines.push("You are the secretary. Your steps are " + n("join") + " to " + n("firstjob") + ". The District Commissioner does steps 1 to " + n("kit") + " first.");
+    else if (role === "owner") lines.push("You are the District Commissioner. Your steps are 1 to " + n("kit") + ". The secretary does " + n("join") + " to " + n("firstjob") + " after you.");
+    else lines.push("You are doing this together. All " + steps.length + " steps are shown.");
     if (answer("agreed") === "yes") lines.push("The committee has agreed, so step 1 is already ticked.");
-    else lines.push("The committee has not agreed yet. Start at step 1, and do not go past step 3 until it has.");
-    if (storageList()) lines.push("Your papers are in " + storageList() + ". Step 9 tells you what to do about that.");
-    else lines.push("You have not said where your papers are kept. That is fine. Step 11 goes through it with you.");
+    else lines.push("The committee has not agreed yet. Start at step 1, and do not go past step " + n("pick") + " until it has.");
+    if (storageList()) lines.push("Your papers are in " + storageList() + ". Step " + n("connect") + " tells you what to do about that.");
+    else lines.push("You have not said where your papers are kept. That is fine. Step " + n("profile") + " goes through it with you.");
     var mail = answer("mail");
-    if (mail === "gmail") lines.push("You use Gmail. Claude can read replies and leave emails in Drafts, if the committee agrees. Step 9 covers it.");
+    if (mail === "gmail") lines.push("You use Gmail. Claude can read replies and leave emails in Drafts, if the committee agrees. Step " + n("connect") + " covers it.");
     else if (mail) lines.push("Your email cannot be connected, or needs someone else's approval. You will copy and paste emails. Everything else works the same.");
     lines.push(seats + " people will use it. That is about £" + (seats * 18 * 12).toLocaleString("en-GB") + " a year for Claude.");
-    if (answer("hasclaude") === "yes") lines.push("The District Commissioner already has Claude. Step 4 explains how to keep the branch's account separate.");
+    if (answer("hasclaude") === "yes") lines.push("The District Commissioner already has Claude. Step " + n("register") + " explains how to keep the branch's account separate.");
     list.textContent = "";
     lines.forEach(function (t) { var li = doc.createElement("li"); li.textContent = t; list.appendChild(li); });
   }
