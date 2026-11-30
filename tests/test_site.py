@@ -221,7 +221,7 @@ def links():
         t = open(f"{SITE}/{f}").read()
         for href in set(re.findall(r'(?:href|src)="([^"#]+)"', t)):
             if href.startswith(("http", "data:")): continue
-            check(f"links: {f} -> {href} exists", os.path.exists(os.path.join(SITE, href)))
+            check(f"links: {f} -> {href} exists", os.path.exists(os.path.join(SITE, href.split("?")[0])))
 
 if __name__ == "__main__":
     srv = None
