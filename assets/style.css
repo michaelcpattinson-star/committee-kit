@@ -102,6 +102,14 @@ section { display: flex; flex-direction: column; gap: 1.1rem; }
 .also { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .also li { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 0.3rem 0.85rem; font-size: 0.95rem; }
 
+/* connections */
+.conn { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+@media (min-width: 44rem) { .conn { grid-template-columns: 1fr 1fr; } }
+.conn li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.plug { align-self: flex-start; background: var(--tint); border-radius: 99px; padding: 0.15rem 0.8rem; font-size: 0.92rem; }
+.needs { font-size: 0.92rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 0.5rem; }
+.care { font-size: 0.92rem; background: var(--amber-bg); border-left: 4px solid var(--amber); border-radius: 6px; padding: 0.5rem 0.7rem; }
+
 /* honest lists */
 .two { display: grid; grid-template-columns: 1fr; gap: 0.8rem; }
 @media (min-width: 44rem) { .two { grid-template-columns: 1fr 1fr; } }

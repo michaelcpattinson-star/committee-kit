@@ -51,31 +51,32 @@ def run(viewport, tag, scheme="light"):
 
         page.locator(".hero").screenshot(path=f"{SHOTS}/{tag}-hero.png")
         page.locator("#what").screenshot(path=f"{SHOTS}/{tag}-what.png")
-        check(f"{tag}: page opens by saying what it is", "helper" in page.inner_text("h1").lower() and page.is_visible("#what-is") and page.locator(".life li").count() == 6)
+        check(f"{tag}: page opens by saying what it is", "helper" in page.inner_text("h1").lower() and page.is_visible("#what-is") and page.locator("#what .life li").count() == 6)
 
         # the questions, one at a time
-        check(f"{tag}: one question shows at a time", page.locator("#questions fieldset:visible").count() == 1 and page.inner_text("#q-progress") == "Question 1 of 5")
+        check(f"{tag}: one question shows at a time", page.locator("#questions fieldset:visible").count() == 1 and page.inner_text("#q-progress") == "Question 1 of 6")
         check(f"{tag}: Back is off on the first question", page.is_disabled("#q-back"))
         chip(page, "role", "secretary"); page.wait_for_timeout(600)
-        check(f"{tag}: picking an answer moves to question 2", page.inner_text("#q-progress") == "Question 2 of 5" and page.is_visible('input[name="q-agreed"] + span'))
+        check(f"{tag}: picking an answer moves to question 2", page.inner_text("#q-progress") == "Question 2 of 6" and page.is_visible('input[name="q-agreed"] + span'))
         page.click("#q-back")
-        check(f"{tag}: Back returns to question 1 with the answer kept", page.inner_text("#q-progress") == "Question 1 of 5" and page.is_checked('input[name="q-role"][value="secretary"]'))
+        check(f"{tag}: Back returns to question 1 with the answer kept", page.inner_text("#q-progress") == "Question 1 of 6" and page.is_checked('input[name="q-role"][value="secretary"]'))
         chip(page, "role", "all"); page.wait_for_timeout(600)
         chip(page, "agreed", "no"); page.wait_for_timeout(600)
         check(f"{tag}: question 3 can be skipped", page.inner_text("#q-next") == "Skip this question")
         page.click("#q-next")
+        chip(page, "mail", "mspersonal"); page.wait_for_timeout(600)
         chip(page, "seats", "2"); page.wait_for_timeout(600)
         check(f"{tag}: last question offers the plan", page.inner_text("#q-next") == "Show my plan")
         chip(page, "hasclaude", "no"); page.wait_for_timeout(600)
         plan = page.inner_text("#plan")
-        check(f"{tag}: the plan appears and reads back the answers", page.is_visible("#plan") and "doing this together" in plan and "has not agreed yet" in plan and "£432" in plan, plan)
+        check(f"{tag}: the plan appears and reads back the answers", page.is_visible("#plan") and "doing this together" in plan and "has not agreed yet" in plan and "£432" in plan and "copy and paste emails" in plan, plan)
         check(f"{tag}: the plan's button names the next step", page.inner_text("#plan-go") == "Go to step 1")
         check(f"{tag}: a stop sign shows until the committee agrees", page.is_visible(".gate"))
         page.locator("#questions").screenshot(path=f"{SHOTS}/{tag}-plan.png")
         page.click("#plan-go")
         check(f"{tag}: the plan's button jumps to step 1", page.evaluate("document.activeElement.getAttribute('aria-controls')") == "step-1-panel")
         page.click("#change")
-        check(f"{tag}: 'Change my answers' shows all 5 questions", page.locator("#questions fieldset:visible").count() == 5)
+        check(f"{tag}: 'Change my answers' shows all 6 questions", page.locator("#questions fieldset:visible").count() == 6)
 
         # done -> next
         page.click("#step-1 .done-btn")
@@ -121,7 +122,7 @@ def run(viewport, tag, scheme="light"):
         path = d.value.path()
         z = zipfile.ZipFile(path); names = z.namelist()
         check(f"{tag}: kit downloads as committee-kit.plugin", d.value.suggested_filename == "committee-kit.plugin")
-        check(f"{tag}: kit is a valid zip with manifest and 9 routines", z.testzip() is None and ".claude-plugin/plugin.json" in names and sum(n.endswith("SKILL.md") for n in names) == 9, names)
+        check(f"{tag}: kit is a valid zip with manifest and 10 routines", z.testzip() is None and ".claude-plugin/plugin.json" in names and sum(n.endswith("SKILL.md") for n in names) == 10, names)
         check(f"{tag}: manifest names the kit", json.loads(z.read(".claude-plugin/plugin.json"))["name"] == "committee-kit")
 
         # examples
@@ -161,6 +162,16 @@ def run(viewport, tag, scheme="light"):
         page.click('label.chip:has(input[name="q-agreed"][value="yes"])')
         page.reload(); page.wait_for_load_state("networkidle"); edit(page)
         check(f"{tag}: answers survive a reload", page.is_checked('input[name="q-storage"][value="drive"]') and page.inner_text("#seats") == "4" and "Google Drive" in page.inner_text("#summary") and "4 people" in page.text_content("#plan-list"))
+
+        check(f"{tag}: connections and standing jobs are explained", page.locator(".conn li").count() == 6 and page.locator("#agents .life li").count() == 5 and "Google Drive" in page.inner_text("#connect"))
+        check(f"{tag}: Outlook answer says it cannot be connected", "cannot be connected" in page.text_content('#step-9 [data-if="mail=mspersonal"]') and page.locator('#step-9 [data-if="mail=mspersonal"]').get_attribute("hidden") is None)
+        chip(page, "mail", "gmail")
+        page.click("#step-6 .head")
+        check(f"{tag}: Gmail and Google Drive answers tell the owner what to switch on", page.is_visible('#step-6 [data-if="mail=gmail"]') and page.is_visible('#step-6 [data-if="storage=drive"]') and page.locator('#step-9 [data-if="mail=mspersonal"]').get_attribute("hidden") is not None)
+        page.click("#step-6 .head")
+        page.locator("#connect").screenshot(path=f"{SHOTS}/{tag}-connect.png")
+        page.click('#connect a[href="#step-9"] >> nth=0')
+        check(f"{tag}: a 'set up in step 9' link opens step 9", "is-open" in page.get_attribute("#step-9", "class") and page.is_visible("#step-9-panel"))
 
         # finish everything
         page.click("#reset"); page.click("#reset-no")

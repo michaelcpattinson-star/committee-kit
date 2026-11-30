@@ -1,6 +1,6 @@
 {
   "name": "committee-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "The paperwork of a volunteer-run club, done as drafts for a person to check: minutes, agendas, action chasers, emails to parents, helper rotas, the annual meeting and the handover. Built for Pony Club branches; works for any committee.",
   "author": {
     "name": "Michael"

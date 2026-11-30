@@ -16,6 +16,7 @@ Routines for the secretary of a volunteer-run club. Each one takes rough input a
 | "Do the helper rota for camp" | A rota with the gaps marked |
 | "Prepare the annual meeting" | Notice, agenda, review of the year, running order |
 | "Where do we keep the camp risk assessment?" | The document, or where it is and who has it |
+| "Set up our standing jobs" | Jobs it does on a schedule, each one drafts only |
 | "I'm stepping down, write the handover" | A guide to the role, and a checked map of where everything is |
 
 ## Install
