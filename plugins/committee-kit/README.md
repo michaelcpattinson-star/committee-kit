@@ -7,6 +7,7 @@ Routines for the secretary of a volunteer-run club. Each one takes rough input a
 | Say this | You get |
 | --- | --- |
 | "Set up our branch" | A branch profile the other routines read. Do this first. |
+| "Catch me up" | One page: what needs an answer, what people asked, what is not done, what is coming |
 | "Write up these minutes" + your notes | Minutes in your format, with an action table |
 | "Draft the agenda for next meeting" | Agenda with carried-over actions and timings |
 | "Here are the replies. Who is coming?" | Who is coming, apologies, and questions for the agenda |

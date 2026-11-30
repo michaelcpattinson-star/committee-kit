@@ -7,7 +7,7 @@ A step-by-step guide that sets a Pony Club branch committee up with a Claude Tea
 ## What is here
 
 - `index.html` is the interactive setup guide. `proposal.html` is the one-page proposal for a committee to print.
-- `plugins/committee-kit/` is the kit itself: 10 routines, each with the rules on what never goes in.
+- `plugins/committee-kit/` is the kit itself: 11 routines, each with the rules on what never goes in.
 - `downloads/` holds the kit as a single file to upload to Claude.
 - `.claude-plugin/marketplace.json` lets this repository be added to Claude as a plugin source.
 - `tests/test_site.py` runs the browser checks (needs Python Playwright, Chrome and `axe-core`).

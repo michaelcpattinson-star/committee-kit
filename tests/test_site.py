@@ -50,8 +50,8 @@ def run(viewport, tag, scheme="light"):
         page.locator("#questions").screenshot(path=f"{SHOTS}/{tag}-questions.png")
 
         page.locator(".hero").screenshot(path=f"{SHOTS}/{tag}-hero.png")
-        page.locator("#what").screenshot(path=f"{SHOTS}/{tag}-what.png")
-        check(f"{tag}: page opens by saying what it is", "helper" in page.inner_text("h1").lower() and page.is_visible("#what-is") and page.locator("#what .life li").count() == 6)
+        page.locator("#what-is").screenshot(path=f"{SHOTS}/{tag}-whatis.png")
+        check(f"{tag}: page opens by saying what it is", "helper" in page.inner_text("h1").lower() and page.is_visible("#what-is") and page.locator(".verbs .card3").count() == 4 and "Nothing gets missed" in page.inner_text("#what-is") and "Everything is shared" in page.inner_text("#what-is") and page.locator("#what .life li").count() == 6)
 
         # the questions, one at a time
         check(f"{tag}: one question shows at a time", page.locator("#questions fieldset:visible").count() == 1 and page.inner_text("#q-progress") == "Question 1 of 6")
@@ -122,10 +122,11 @@ def run(viewport, tag, scheme="light"):
         path = d.value.path()
         z = zipfile.ZipFile(path); names = z.namelist()
         check(f"{tag}: kit downloads as committee-kit.plugin", d.value.suggested_filename == "committee-kit.plugin")
-        check(f"{tag}: kit is a valid zip with manifest and 10 routines", z.testzip() is None and ".claude-plugin/plugin.json" in names and sum(n.endswith("SKILL.md") for n in names) == 10, names)
+        check(f"{tag}: kit is a valid zip with manifest and 11 routines", z.testzip() is None and ".claude-plugin/plugin.json" in names and sum(n.endswith("SKILL.md") for n in names) == 11, names)
         check(f"{tag}: manifest names the kit", json.loads(z.read(".claude-plugin/plugin.json"))["name"] == "committee-kit")
 
         # examples
+        check(f"{tag}: the first example is the catch-up", "Needs an answer" in page.inner_text("#demo-0") and page.is_visible("#demo-0"))
         page.click("#tab-2")
         check(f"{tag}: example tabs switch", page.is_visible("#demo-2") and not page.is_visible("#demo-0"))
         page.focus("#tab-2"); page.keyboard.press("ArrowLeft")
@@ -163,7 +164,7 @@ def run(viewport, tag, scheme="light"):
         page.reload(); page.wait_for_load_state("networkidle"); edit(page)
         check(f"{tag}: answers survive a reload", page.is_checked('input[name="q-storage"][value="drive"]') and page.inner_text("#seats") == "4" and "Google Drive" in page.inner_text("#summary") and "4 people" in page.text_content("#plan-list"))
 
-        check(f"{tag}: connections and standing jobs are explained", page.locator(".conn li").count() == 6 and page.locator("#agents .life li").count() == 5 and "Google Drive" in page.inner_text("#connect"))
+        check(f"{tag}: connections and standing jobs are explained", page.locator(".conn > li").count() == 6 and page.locator("#agents .life li").count() == 6 and "Google Drive" in page.inner_text("#connect"))
         check(f"{tag}: Outlook answer says it cannot be connected", "cannot be connected" in page.text_content('#step-9 [data-if="mail=mspersonal"]') and page.locator('#step-9 [data-if="mail=mspersonal"]').get_attribute("hidden") is None)
         chip(page, "mail", "gmail")
         page.click("#step-6 .head")

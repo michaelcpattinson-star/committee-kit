@@ -16,6 +16,7 @@ A standing job is something Claude does on a schedule without being asked: every
 
 1. Check what is connected: shared files, diary, email. Read the branch profile for where things are kept. If a job needs a connection that is missing, say which one and that the owner switches it on in organisation settings. Offer the jobs that work without it.
 2. Offer this short list and ask which they want and when. Offer no more than the user asks for.
+   - Weekly catch-up: every Monday, run the catch-up routine and leave the page where the profile says summaries go, or as a draft email to the secretary. Needs: email, shared files and diary for the full version; works with fewer.
    - Weekly action check: read the action list in the latest minutes; for each action not marked done, prepare one short, kind reminder per person as a draft email (or as text to paste if email is not connected). Needs: shared files, and email for drafts.
    - Agenda a week ahead: a week before the next committee meeting in the diary, draft the agenda from the last minutes and the invitation to the committee. Needs: diary and shared files.
    - Rota gap check: two weeks before each rally or event in the diary, check the helper rota for gaps and draft the ask to parents. Needs: diary and shared files.

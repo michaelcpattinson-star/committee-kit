@@ -92,6 +92,17 @@ section { display: flex; flex-direction: column; gap: 1.1rem; }
 .card3 { background: var(--surface); border-radius: var(--radius); padding: 1.1rem; box-shadow: var(--shadow); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.45rem; }
 .card3 .n { font-family: var(--display); font-weight: 700; font-size: 2.2rem; line-height: 1; color: var(--green); }
 
+.verbs { display: grid; grid-template-columns: 1fr; gap: 0.8rem; }
+@media (min-width: 44rem) { .verbs { grid-template-columns: 1fr 1fr; } }
+.verbs .card3 h3 { font-size: 1.35rem; color: var(--green); }
+.verbs .bubble { margin-top: auto; }
+.promise { background: var(--hero); color: var(--hero-ink); border-radius: var(--radius); padding: 1.3rem 1.2rem; display: grid; grid-template-columns: 1fr; gap: 1.2rem; }
+@media (min-width: 44rem) { .promise:has(> div + div) { grid-template-columns: 1fr 1fr; } }
+.promise h3 { color: var(--gold); font-size: 1.45rem; margin-bottom: 0.35rem; }
+.promise p { color: var(--hero-ink); }
+.promise-line { font-family: var(--display); font-weight: 700; font-size: 1.3rem; color: var(--gold); }
+.conn ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; }
+
 /* one meeting, start to finish */
 .life { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.9rem; }
 .life li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
@@ -105,7 +116,7 @@ section { display: flex; flex-direction: column; gap: 1.1rem; }
 /* connections */
 .conn { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
 @media (min-width: 44rem) { .conn { grid-template-columns: 1fr 1fr; } }
-.conn li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.conn > li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .plug { align-self: flex-start; background: var(--tint); border-radius: 99px; padding: 0.15rem 0.8rem; font-size: 0.92rem; }
 .needs { font-size: 0.92rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 0.5rem; }
 .care { font-size: 0.92rem; background: var(--amber-bg); border-left: 4px solid var(--amber); border-radius: 6px; padding: 0.5rem 0.7rem; }
